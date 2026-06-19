@@ -1,0 +1,21 @@
+services:
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: mirantus-screening-appointments-api
+    container_name: mirantus-appointments-api
+    ports:
+      - "${PORT:-4000}:4000"
+    environment:
+      # Port inside the container is fixed at 4000; map it on the host via PORT.
+      PORT: 4000
+      # Probability (0–1) that a PATCH fails with 503. Default 0 = never.
+      MUTATION_FAILURE_RATE: "${MUTATION_FAILURE_RATE:-0}"
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://localhost:4000/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
